@@ -80,7 +80,7 @@ class DatasetLoadingPanel(QWidget):
         self.setLayout(layout)
         
         # # Initialize UI state
-        # self.on_source_changed()
+        self.on_source_changed()
     
     def create_source_selection(self, parent_layout):
         """Create data source selection controls"""
@@ -153,10 +153,10 @@ class DatasetLoadingPanel(QWidget):
         
         # File selection
         self.file_path_label = QLabel("No file selected")
-        self.file_path_label.setStyleSheet("padding: 5px; border: 1px solid #ddd; border-radius: 3px; background-color: #000000;")#black
         csv_layout.addWidget(self.file_path_label)
-        
-        self.browse_btn = QPushButton("Browse CSV File")
+
+        self.browse_btn = QPushButton("Browse CSV file")
+        # connect
         self.browse_btn.clicked.connect(self.browse_csv_file)
         csv_layout.addWidget(self.browse_btn)
         
@@ -179,28 +179,24 @@ class DatasetLoadingPanel(QWidget):
         options_layout.addWidget(self.has_header_cb, 2, 0, 1, 2)
         
         options_group.setLayout(options_layout)
-        # csv_layout.addWidget(options_group)
+        self.options_group = options_group
+        self.options_group.setVisible(False)
+        csv_layout.addWidget(options_group)
         
         # Load button
-        self.load_csv_btn = QPushButton("Load CSV")
-        self.load_csv_btn.clicked.connect(self.load_csv_file)
-        self.load_csv_btn.setEnabled(False)
+        self.load_csv_btn = QPushButton("Load")
         self.load_csv_btn.setStyleSheet("""
             QPushButton {
-                background-color: #2196F3;
+                background-color: #4CAF50;
                 color: white;
                 border: none;
                 padding: 8px 16px;
                 border-radius: 4px;
                 font-weight: bold;
             }
-            QPushButton:hover {
-                background-color: #1976D2;
-            }
-            QPushButton:disabled {
-                background-color: #cccccc;
-            }
         """)
+        self.load_csv_btn.clicked.connect(self.load_csv_file)
+        self.load_csv_btn.setVisible(False)
         csv_layout.addWidget(self.load_csv_btn)
         
         self.csv_group.setLayout(csv_layout)
@@ -253,6 +249,8 @@ class DatasetLoadingPanel(QWidget):
             self.csv_file_path = file_path
             file_name = file_path.split('/')[-1]
             self.file_path_label.setText(f"Selected: {file_name}")
+            self.load_csv_btn.setVisible(True)
+            self.options_group.setVisible(True)
             self.load_csv_btn.setEnabled(True)
     
     def load_csv_file(self):
@@ -370,7 +368,7 @@ class MainWindow(QMainWindow):
         
         # Dataset info widget (tabbed)
         self.info_widget = DataInfoTabWidget()
-        # data_splitter.addWidget(self.info_widget)
+        data_splitter.addWidget(self.info_widget)
         
         # Data preview widget
         self.preview_widget = DataPreviewWidget()
